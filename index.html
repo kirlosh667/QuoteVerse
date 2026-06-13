@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuoteVerse — Your Daily Ritual for Wisdom</title>
+  <meta name="description" content="QuoteVerse is an AI-powered mood-intelligent quote companion. Get curated quotes that match your emotional state, generate AI quotes in any author's style, and build your personal Galaxy of Wisdom." />
+  <meta property="og:title" content="QuoteVerse — AI-Powered Quote Experience" />
+  <meta property="og:description" content="The quote app that actually listens. Mood-aware, AI-generated, beautifully designed." />
+  <meta name="theme-color" content="#7C3AED" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+  <link rel="stylesheet" href="styles/animations.css" />
+</head>
+<body>
+
+  <!-- Particle Canvas Background -->
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <!-- Ambient Glow Orbs -->
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+
+  <!-- App Shell -->
+  <div id="app">
+
+    <!-- ===================== SPLASH VIEW ===================== -->
+    <div id="view-splash" class="view active" role="main" aria-label="Welcome screen">
+      <div class="splash-content">
+        <div class="splash-logo">
+          <div class="logo-icon" aria-hidden="true">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="24" r="22" stroke="url(#lg1)" stroke-width="2"/>
+              <path d="M14 20c0-2.2 1.8-4 4-4h2v8h-2c-2.2 0-4-1.8-4-4z" fill="url(#lg1)"/>
+              <path d="M24 20c0-2.2 1.8-4 4-4h2v8h-2c-2.2 0-4-1.8-4-4z" fill="url(#lg1)" opacity="0.7"/>
+              <circle cx="32" cy="32" r="3" fill="url(#lg2)"/>
+              <circle cx="16" cy="34" r="2" fill="url(#lg2)" opacity="0.6"/>
+              <defs>
+                <linearGradient id="lg1" x1="0" y1="0" x2="48" y2="48">
+                  <stop offset="0%" stop-color="#7C3AED"/>
+                  <stop offset="100%" stop-color="#06B6D4"/>
+                </linearGradient>
+                <linearGradient id="lg2" x1="0" y1="0" x2="48" y2="48">
+                  <stop offset="0%" stop-color="#F59E0B"/>
+                  <stop offset="100%" stop-color="#EF4444"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h1 class="logo-text">Quote<span class="logo-accent">Verse</span></h1>
+        </div>
+        <p class="splash-tagline">Your daily ritual for wisdom</p>
+        <p class="splash-sub">How are you feeling today?</p>
+
+        <!-- Mood Input -->
+        <div class="mood-input-wrapper" role="group" aria-label="Mood input">
+          <div class="mood-text-input-container">
+            <input
+              type="text"
+              id="mood-text-input"
+              class="mood-text-input"
+              placeholder="Type your mood... (e.g. anxious, inspired, lost)"
+              maxlength="80"
+              aria-label="Describe how you're feeling"
+            />
+            <button id="mood-submit-btn" class="btn-primary" aria-label="Find quotes for my mood">
+              <i data-lucide="sparkles"></i>
+              <span>Find My Quote</span>
+            </button>
+          </div>
+
+          <div class="mood-divider"><span>or choose a mood</span></div>
+
+          <!-- Mood Wheel -->
+          <div class="mood-grid" role="group" aria-label="Mood selector">
+            <button class="mood-chip" data-mood="inspired" aria-label="Inspired">✨ Inspired</button>
+            <button class="mood-chip" data-mood="reflective" aria-label="Reflective">🌙 Reflective</button>
+            <button class="mood-chip" data-mood="motivated" aria-label="Motivated">🔥 Motivated</button>
+            <button class="mood-chip" data-mood="calm" aria-label="Calm">🌊 Calm</button>
+            <button class="mood-chip" data-mood="anxious" aria-label="Anxious">⚡ Anxious</button>
+            <button class="mood-chip" data-mood="grateful" aria-label="Grateful">🙏 Grateful</button>
+            <button class="mood-chip" data-mood="curious" aria-label="Curious">🔍 Curious</button>
+            <button class="mood-chip" data-mood="lost" aria-label="Lost">🌫️ Lost</button>
+          </div>
+
+          <button id="skip-mood-btn" class="btn-ghost" aria-label="Skip mood selection and get a random quote">
+            Skip — surprise me
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== MAIN VIEW ===================== -->
+    <div id="view-main" class="view" role="main" aria-label="Quote display">
+
+      <!-- Top Nav -->
+      <nav class="top-nav" aria-label="Main navigation">
+        <button id="nav-back-btn" class="nav-btn" aria-label="Go back to mood selection">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <div class="nav-logo">
+          <span class="logo-text-sm">Quote<span class="logo-accent">Verse</span></span>
+        </div>
+        <div class="nav-right">
+          <button id="nav-galaxy-btn" class="nav-btn" aria-label="View saved quotes in galaxy" title="My Galaxy">
+            <i data-lucide="star"></i>
+            <span id="galaxy-count-badge" class="badge" style="display:none">0</span>
+          </button>
+          <button id="nav-streak-btn" class="nav-btn streak-btn" aria-label="View your streak" title="Daily Streak">
+            <i data-lucide="flame"></i>
+            <span id="streak-count" class="badge orange">1</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Mood Indicator -->
+      <div class="mood-indicator" id="current-mood-indicator" aria-live="polite">
+        <span class="mood-emoji" id="mood-emoji">✨</span>
+        <span class="mood-label" id="mood-label">Inspired</span>
+      </div>
+
+      <!-- Quote Card Area -->
+      <div class="quote-stage" aria-live="polite" aria-atomic="true">
+        <div class="quote-card-wrapper" id="quote-card-wrapper">
+          <div class="quote-card" id="quote-card" role="article" aria-label="Current quote">
+            <div class="quote-top-accent" aria-hidden="true"></div>
+            <div class="quote-mark open" aria-hidden="true">"</div>
+            <blockquote class="quote-text" id="quote-text">
+              <!-- Quote text injected here -->
+            </blockquote>
+            <div class="quote-mark close" aria-hidden="true">"</div>
+            <div class="quote-divider" aria-hidden="true"></div>
+            <div class="quote-author-row">
+              <div class="quote-author" id="quote-author">— Author</div>
+              <div class="quote-tags" id="quote-tags"></div>
+            </div>
+            <div class="quote-ai-badge" id="quote-ai-badge" style="display:none" aria-label="AI Generated quote">
+              <i data-lucide="sparkles"></i> AI Generated
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-row" role="group" aria-label="Quote actions">
+          <button id="btn-like" class="action-btn btn-like" aria-label="Save to Galaxy" title="Save to Galaxy">
+            <i data-lucide="heart"></i>
+          </button>
+          <button id="btn-new-quote" class="action-btn btn-new primary-action" aria-label="Get new quote" title="New Quote">
+            <i data-lucide="refresh-cw"></i>
+            <span>New Quote</span>
+          </button>
+          <button id="btn-share" class="action-btn btn-share" aria-label="Share this quote" title="Share">
+            <i data-lucide="share-2"></i>
+          </button>
+        </div>
+
+        <!-- Secondary Actions -->
+        <div class="secondary-actions" role="group" aria-label="AI features">
+          <button id="btn-ai-generate" class="btn-secondary ai-btn" aria-label="Generate AI quote">
+            <i data-lucide="sparkles"></i>
+            <span>AI Generate</span>
+          </button>
+          <button id="btn-explain" class="btn-secondary explain-btn" aria-label="Explain this quote">
+            <i data-lucide="lightbulb"></i>
+            <span>Explain</span>
+          </button>
+          <button id="btn-community" class="btn-secondary community-btn" aria-label="View community wall">
+            <i data-lucide="globe"></i>
+            <span>Community</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Bar -->
+      <div class="stats-bar" aria-label="Your stats">
+        <div class="stat-item">
+          <span class="stat-value" id="stat-saved">0</span>
+          <span class="stat-label">Saved</span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-value" id="stat-streak">1</span>
+          <span class="stat-label">Day Streak</span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-value" id="stat-generated">0</span>
+          <span class="stat-label">AI Generated</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== AI GENERATOR MODAL ===================== -->
+    <div id="modal-ai" class="modal-overlay" role="dialog" aria-modal="true" aria-label="AI Quote Generator" style="display:none">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 class="modal-title"><i data-lucide="sparkles"></i> AI Quote Generator</h2>
+          <button class="modal-close" id="close-ai-modal" aria-label="Close AI generator">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <label for="ai-author-input" class="modal-label">In the style of</label>
+          <input type="text" id="ai-author-input" class="modal-input" placeholder="Marcus Aurelius, Rumi, Einstein..." value="Marcus Aurelius" />
+
+          <label for="ai-topic-input" class="modal-label">About</label>
+          <input type="text" id="ai-topic-input" class="modal-input" placeholder="resilience, change, fear..." value="" />
+
+          <div class="ai-preview-box" id="ai-preview-box">
+            <p class="ai-preview-placeholder">Your AI-generated quote will appear here...</p>
+          </div>
+
+          <button id="btn-generate-ai" class="btn-primary full-width" aria-label="Generate AI quote">
+            <i data-lucide="wand-2"></i>
+            <span>Generate Quote</span>
+          </button>
+
+          <div class="api-key-section" id="api-key-section">
+            <div class="key-label-wrapper">
+              <label for="gemini-key-input" class="modal-label key-label">
+                <i data-lucide="key"></i> Gemini API Settings
+              </label>
+              <span id="key-status-badge" class="key-status-badge badge-demo">● Demo Mode</span>
+            </div>
+            <div class="key-input-wrapper">
+              <input type="password" id="gemini-key-input" class="modal-input key-input" placeholder="Enter API Key (AIza...)" aria-label="Gemini API Key" />
+              <button id="btn-toggle-key-visibility" class="btn-toggle-key" type="button" aria-label="Show key" title="Show Key">
+                <i data-lucide="eye"></i>
+              </button>
+            </div>
+            <div class="key-action-row">
+              <p class="key-hint">Get a free key at <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a></p>
+              <button id="save-key-btn" class="btn-save-key" aria-label="Save API key">Save Key</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== EXPLAINER MODAL ===================== -->
+    <div id="modal-explain" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Quote explanation" style="display:none">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 class="modal-title"><i data-lucide="lightbulb"></i> Quote Insight</h2>
+          <button class="modal-close" id="close-explain-modal" aria-label="Close explanation">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="explain-quote-ref" id="explain-quote-ref"></div>
+          <div class="explain-content" id="explain-content">
+            <p class="ai-preview-placeholder">Generating insight...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== GALAXY VIEW ===================== -->
+    <div id="view-galaxy" class="view" role="main" aria-label="Your Galaxy of Wisdom" style="display:none">
+      <div class="galaxy-header">
+        <button id="galaxy-back-btn" class="nav-btn" aria-label="Back to quotes">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <h2 class="galaxy-title">My Galaxy of Wisdom</h2>
+        <span class="galaxy-count-label" id="galaxy-total-label">0 stars</span>
+      </div>
+      <canvas id="galaxy-canvas" aria-label="3D visualization of your saved quotes as stars"></canvas>
+      <div class="galaxy-quotes-list" id="galaxy-quotes-list" aria-label="Saved quotes list">
+        <!-- Saved quotes rendered here -->
+      </div>
+      <div class="galaxy-empty" id="galaxy-empty" aria-label="Empty galaxy message">
+        <div class="empty-icon">🌌</div>
+        <p>Your galaxy is empty.</p>
+        <p class="empty-sub">Save quotes with ❤️ to add stars to your universe.</p>
+      </div>
+    </div>
+
+    <!-- ===================== COMMUNITY VIEW ===================== -->
+    <div id="view-community" class="view" role="main" aria-label="Community quotes wall" style="display:none">
+      <div class="community-header">
+        <button id="community-back-btn" class="nav-btn" aria-label="Back to quotes">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <h2 class="community-title">
+          <span class="live-dot" aria-hidden="true"></span>
+          Community Wall
+        </h2>
+      </div>
+      <div class="community-feed" id="community-feed" aria-label="Live community quotes feed">
+        <!-- Community quotes rendered here -->
+      </div>
+      <button id="btn-share-to-community" class="btn-primary community-share-btn" aria-label="Share current quote to community">
+        <i data-lucide="send"></i>
+        <span>Share Current Quote</span>
+      </button>
+    </div>
+
+    <!-- ===================== SHARE CARD MODAL ===================== -->
+    <div id="modal-share" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Share quote" style="display:none">
+      <div class="modal-box share-modal-box">
+        <div class="modal-header">
+          <h2 class="modal-title"><i data-lucide="share-2"></i> Share Quote</h2>
+          <button class="modal-close" id="close-share-modal" aria-label="Close share dialog">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="share-card-preview" id="share-card-preview">
+            <div class="share-card-inner" id="share-card-inner">
+              <div class="share-logo">Quote<span>Verse</span></div>
+              <div class="share-quote-mark">"</div>
+              <p class="share-quote-text" id="share-quote-text"></p>
+              <p class="share-author-text" id="share-author-text"></p>
+              <div class="share-footer">quoteverse.app</div>
+            </div>
+          </div>
+          <div class="share-actions">
+            <button id="btn-copy-quote" class="btn-secondary" aria-label="Copy quote to clipboard">
+              <i data-lucide="copy"></i> Copy Quote
+            </button>
+            <button id="btn-download-card" class="btn-primary" aria-label="Download share card">
+              <i data-lucide="download"></i> Download Card
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== TOAST NOTIFICATION ===================== -->
+    <div id="toast" class="toast" role="alert" aria-live="assertive" style="display:none"></div>
+
+    <!-- ===================== LIKE BURST EFFECT ===================== -->
+    <div id="like-burst" class="like-burst" aria-hidden="true"></div>
+
+  </div><!-- #app -->
+
+  <!-- Scripts -->
+  <script src="scripts/particles.js"></script>
+  <script src="scripts/galaxy.js"></script>
+  <script src="scripts/quotes.js"></script>
+  <script src="scripts/ai.js"></script>
+  <script src="scripts/share.js"></script>
+  <script src="scripts/community.js"></script>
+  <script src="scripts/app.js"></script>
+
+</body>
+</html>
